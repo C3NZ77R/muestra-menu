@@ -7,6 +7,9 @@ const libres = id => { const c = Estado.menu[id].cupos; return c === null ? Infi
 const sePuede = id => Estado.hay(id) && libres(id) > 0;
 const precio = l => l.tipo === 'almuerzo' ? LOCAL.precioAlmuerzo + (POR_ID[l.proteina].extra || 0) : POR_ID[l.id].precio;
 const total = () => pedido.reduce((s, l) => s + precio(l) * l.cantidad, 0);
+const elegido = n => document.querySelector(`#enviar input[name="${n}"]:checked`).value;
+const envio = () => elegido('entrega') === 'domicilio' ? DOMICILIO : 0;
+const billete = () => +$('billete').value.replace(/\D/g, '');
 const partes = l => [l.sopa, l.principio, l.proteina].filter(Boolean);
 const nombreLinea = l => l.tipo === 'almuerzo' ? 'Almuerzo' : POR_ID[l.id].nombre;
 const detalleLinea = l => l.tipo === 'almuerzo' ? partes(l).map(i => POR_ID[i].nombre).join(', ') : '';
@@ -56,8 +59,16 @@ function pintarPedido() {
   document.body.classList.toggle('con-barra', !!n);
   $('abrir').innerHTML = `<span>Ver pedido (${n})</span><span>${pesos(total())}</span>`;
   $('lineas').innerHTML = pedido.map((l, i) => `<li class="${conProblema(l) ? 'mal' : ''}"><div><b>${nombreLinea(l)}</b>${detalleLinea(l) ? `<p>${detalleLinea(l)}</p>` : ''}${conProblema(l) ? '<p class="aviso-linea">Ya no alcanza. Quítalo o baja la cantidad.</p>' : ''}<span class="precio">${pesos(precio(l) * l.cantidad)}</span></div><div class="cuantos"><button type="button" data-i="${i}" data-d="-1" aria-label="Quitar uno: ${nombreLinea(l)}">−</button><span>${l.cantidad}</span><button type="button" data-i="${i}" data-d="1" aria-label="Agregar uno: ${nombreLinea(l)}"${l.tipo === 'almuerzo' && libres(l.proteina) <= 0 ? ' disabled' : ''}>+</button></div></li>`).join('');
-  $('total').textContent = pesos(total());
+  pintarEntrega();
   if (!pedido.some(conProblema)) $('problema').hidden = true;
+}
+function pintarEntrega() {
+  const dom = envio() > 0, efectivo = elegido('pago') === 'Efectivo';
+  $('caja-direccion').hidden = $('envio').hidden = !dom;
+  $('direccion').required = dom;
+  $('caja-billete').hidden = !efectivo;
+  $('nota-nequi').hidden = efectivo;
+  $('total').textContent = pesos(total() + envio());
 }
 const pintar = c => { pintarMenu(c); pintarCarta(); pintarPedido(); };
 
@@ -87,9 +98,10 @@ $('lineas').addEventListener('click', e => {
 });
 
 function mensaje(f) {
-  return [`*Pedido para ${LOCAL.nombre}*`, `A nombre de: ${f.get('nombre').trim()}`, `Recoge: ${f.get('hora')}`, '',
+  return [`*Pedido para ${LOCAL.nombre}*`, `A nombre de: ${f.get('nombre').trim()}`, f.get('entrega') === 'domicilio' ? `Domicilio: ${f.get('direccion').trim()}` : 'Pasa a recogerlo', `Hora: ${f.get('hora')}`, '',
     ...pedido.map(l => `${l.cantidad} x ${nombreLinea(l)}${detalleLinea(l) ? ` (${detalleLinea(l)})` : ''}: ${pesos(precio(l) * l.cantidad)}`), '',
-    `*Total: ${pesos(total())}*`, `Paga al recoger: ${f.get('pago')}`, ...(f.get('nota').trim() ? [`Nota: ${f.get('nota').trim()}`] : [])].join('\n');
+    ...(envio() ? [`Domicilio: ${pesos(DOMICILIO)}`] : []),
+    `*Total: ${pesos(total() + envio())}*`, `Paga con: ${f.get('pago')}${f.get('pago') === 'Efectivo' && billete() ? ` (billete de ${pesos(billete())})` : ''}`, ...(f.get('nota').trim() ? [`Nota: ${f.get('nota').trim()}`] : [])].join('\n');
 }
 const mostrarListo = si => { $('enviar').hidden = $('lineas').hidden = si; $('listo').hidden = !si; $('t-pedido').textContent = si ? 'Pedido listo' : 'Tu pedido'; };
 $('abrir').onclick = () => { mostrarListo(false); pintarPedido(); $('pedido').showModal(); };
@@ -99,16 +111,25 @@ $('enviar').addEventListener('submit', e => {
   e.preventDefault();
   Estado.recargar();
   const f = new FormData(e.target);
-  const falla = pedido.some(conProblema) ? 'Algo de tu pedido se acabó. Quítalo para poder enviarlo.' : !f.get('nombre').trim() ? 'Escribe tu nombre para saber a quién entregarle.' : '';
+  const falla = pedido.some(conProblema) ? 'Algo de tu pedido se acabó. Quítalo para poder enviarlo.' : !f.get('nombre').trim() ? 'Escribe tu nombre para saber a quién entregarle.'
+    : envio() && !f.get('direccion').trim() ? 'Escribe la dirección para el domicilio.'
+    : f.get('pago') === 'Efectivo' && billete() && billete() < total() + envio() ? `Con ${pesos(billete())} no alcanza. El total es ${pesos(total() + envio())}.` : '';
   $('problema').textContent = falla; $('problema').hidden = !falla;
   if (falla) { pintar(); return; }
   const url = 'https://wa.me/?text=' + encodeURIComponent(mensaje(f));
   window.open(url, '_blank');
   $('reintento').href = url;
-  for (const l of pedido) if (l.tipo === 'almuerzo' && Estado.menu[l.proteina].cupos !== null) Estado.cambiar(l.proteina, { cupos: Estado.menu[l.proteina].cupos - l.cantidad });
+  const dom = f.get('entrega') === 'domicilio', efectivo = f.get('pago') === 'Efectivo';
+  const nuevo = Pedidos.entrar({
+    nombre: f.get('nombre').trim(), entrega: f.get('entrega'), direccion: dom ? f.get('direccion').trim() : '', hora: f.get('hora'), pago: f.get('pago'),
+    pagaCon: efectivo ? billete() : 0, nota: f.get('nota').trim(),
+    lineas: pedido.map(l => ({ cantidad: l.cantidad, nombre: nombreLinea(l), detalle: detalleLinea(l), precio: precio(l), proteina: l.proteina }))
+  });
+  $('numero').textContent = '#' + nuevo.num;
   pedido = [];
   pintar(); mostrarListo(true); $('seguir').focus();
 });
+$('enviar').addEventListener('change', pintarEntrega);
 addEventListener('storage', () => { Estado.recargar(); pedido = leer(LLAVE_PEDIDO, []); pintar(); });
 addEventListener('pageshow', e => { if (e.persisted) { Estado.recargar(); pintar(); } });
 

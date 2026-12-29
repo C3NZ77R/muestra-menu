@@ -52,3 +52,51 @@ const Estado = {
 const pesos = n => '$' + n.toLocaleString('es-CO');
 const hoy = () => new Intl.DateTimeFormat('es-CO', { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date()).replace(',', '');
 const almuerzosQueQuedan = () => DIARIOS.filter(i => i.grupo === 'proteina' && Estado.hay(i.id)).reduce((s, i) => s + Estado.menu[i.id].cupos, 0);
+
+// Pedidos: los de ejemplo y los que se hagan desde este mismo celular.
+const DOMICILIO = 4000;
+const LLAVE_PEDIDOS = 'donde-marta-pedidos-v1';
+const almuerzo = (cantidad, sopa, principio, proteina) => {
+  if (!Estado.hay(proteina)) proteina = DIARIOS.find(i => i.grupo === 'proteina' && Estado.hay(i.id))?.id || proteina;
+  return { cantidad, proteina, nombre: 'Almuerzo', detalle: [sopa, principio, proteina].map(i => POR_ID[i].nombre).join(', '), precio: LOCAL.precioAlmuerzo + (POR_ID[proteina].extra || 0) };
+};
+const deCarta = (cantidad, id) => ({ cantidad, nombre: POR_ID[id].nombre, detalle: '', precio: POR_ID[id].precio });
+
+const DE_EJEMPLO = () => [
+  { nombre: 'Señor Gustavo', hace: 55, estado: 'entregado', entrega: 'recoger', pago: 'Efectivo', lineas: [deCarta(1, 'caldo'), deCarta(1, 'tinto')] },
+  { nombre: 'Camila', hace: 48, estado: 'entregado', entrega: 'domicilio', direccion: 'Carrera 9 # 14-22', pago: 'Nequi', pagado: true, lineas: [deCarta(1, 'calentado'), deCarta(1, 'panela')] },
+  { nombre: 'Paola', hace: 22, estado: 'listo', entrega: 'recoger', hora: '12:30 p. m.', pago: 'Nequi', pagado: true, lineas: [almuerzo(1, 'sancocho', 'frijol', 'mojarra')] },
+  { nombre: 'Taller El Tornillo', hace: 14, estado: 'cocina', entrega: 'domicilio', direccion: 'Calle 15 # 7-04, portón verde', pago: 'Efectivo', pagaCon: 100000, lineas: [almuerzo(2, 'sancocho', 'frijol', 'pechuga'), almuerzo(2, 'ahuyama', 'lenteja', 'carne')] },
+  { nombre: 'Don Álvaro', hace: 9, estado: 'cocina', entrega: 'recoger', hora: '1:00 p. m.', pago: 'Efectivo', pagaCon: 50000, lineas: [almuerzo(1, 'ahuyama', 'lenteja', 'carne'), deCarta(1, 'panela')] },
+  { nombre: 'Luz Dary', hace: 2, estado: 'nuevo', entrega: 'domicilio', direccion: 'Calle 12 # 8-30, apto 201', pago: 'Nequi', nota: 'Uno sin ensalada', lineas: [almuerzo(2, 'sancocho', 'frijol', 'pechuga')] }
+];
+const QUE_LLEGAN = [
+  () => ({ nombre: 'Julián', entrega: 'recoger', pago: 'Efectivo', pagaCon: 20000, lineas: [almuerzo(1, 'ahuyama', 'frijol', 'pechuga')] }),
+  () => ({ nombre: 'Peluquería Estilos', entrega: 'domicilio', direccion: 'Carrera 8 # 11-45, local 2', pago: 'Nequi', nota: 'Timbrar dos veces', lineas: [almuerzo(1, 'sancocho', 'lenteja', 'carne'), almuerzo(1, 'sancocho', 'frijol', 'pechuga'), deCarta(2, 'mora')] }),
+  () => ({ nombre: 'Yamile', entrega: 'domicilio', direccion: 'Calle 10 # 6-18, casa esquinera', pago: 'Efectivo', pagaCon: 50000, lineas: [deCarta(1, 'bandeja'), deCarta(1, 'panela')] }),
+  () => ({ nombre: 'Profe Hernán', entrega: 'recoger', hora: '1:30 p. m.', pago: 'Nequi', lineas: [almuerzo(1, 'sancocho', 'lenteja', 'pechuga'), deCarta(1, 'arrozleche')] })
+];
+
+const Pedidos = {
+  dia: () => new Date().toDateString(),
+  armar(p, num) {
+    const envio = p.entrega === 'domicilio' ? DOMICILIO : 0;
+    return { hora: 'Lo antes posible', estado: 'nuevo', pagado: false, ...p, num, envio, total: envio + p.lineas.reduce((s, l) => s + l.precio * l.cantidad, 0), llego: Date.now() - (p.hace || 0) * 60000 };
+  },
+  // Cada día empieza de nuevo con los ejemplos.
+  todos() {
+    const g = leer(LLAVE_PEDIDOS, null) || this.memoria;
+    if (g && g.dia === this.dia()) return g.lista;
+    return this.reiniciar();
+  },
+  guardar(lista) { this.memoria = { dia: this.dia(), lista }; guardar(LLAVE_PEDIDOS, this.memoria); return lista; },
+  reiniciar() { return this.guardar(DE_EJEMPLO().map((p, i) => this.armar({ ...p, ejemplo: true }, 41 + i))); },
+  // Al entrar un pedido se guardan sus datos y se descuentan los cupos.
+  entrar(p) {
+    const lista = this.todos(), nuevo = this.armar(p, Math.max(40, ...lista.map(x => x.num)) + 1);
+    for (const l of p.lineas) if (l.proteina && Estado.menu[l.proteina].cupos) Estado.cambiar(l.proteina, { cupos: Math.max(0, Estado.menu[l.proteina].cupos - l.cantidad) });
+    this.guardar([...lista, nuevo]);
+    return nuevo;
+  },
+  cambiar(num, cambios) { this.guardar(this.todos().map(p => p.num === num ? { ...p, ...cambios } : p)); }
+};

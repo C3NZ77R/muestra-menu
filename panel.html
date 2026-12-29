@@ -4,24 +4,49 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Panel de Donde Marta</title>
+<meta name="description" content="Así ve el restaurante los pedidos: qué pidieron, si es para recoger o domicilio y cómo pagan. Muestra con pedidos de ejemplo.">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#1b3fa0">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Panel de Donde Marta">
+<meta property="og:description" content="Así ve el restaurante los pedidos: qué pidieron, si es para recoger o domicilio y cómo pagan. Muestra con pedidos de ejemplo.">
+<meta property="og:url" content="https://c3nz77r.github.io/muestra-menu/panel.html">
+<meta property="og:image" content="https://c3nz77r.github.io/muestra-menu/vista-previa.png">
 <link rel="icon" href="icono.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Asap:wght@400;600;700&family=Sansita:ital,wght@0,800;1,900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="estilos.css">
+<link rel="stylesheet" href="estilos.css?v=2">
 </head>
 <body class="panel">
+<p class="aviso">Muestra: los pedidos son de ejemplo. <a href="index.html">Haz uno como cliente</a></p>
 <header class="panel-alto"><div class="ancho">
-  <div><h1>El menú de hoy</h1><p id="resumen"></p></div>
-  <a class="boton amarillo" href="index.html">Ver como cliente</a>
+  <div><h1>Donde Marta</h1><p id="fecha"></p></div>
+  <div class="vistas" role="tablist" aria-label="Partes del panel">
+    <button type="button" role="tab" id="tab-pedidos" aria-controls="vista-pedidos">Pedidos <span id="cuenta"></span></button>
+    <button type="button" role="tab" id="tab-menu" aria-controls="vista-menu">Menú de hoy</button>
+  </div>
 </div></header>
-<main class="ancho">
-  <p class="chico">Lo que cambies se ve en la página del cliente, solo en este celular. Es una muestra, sin clave ni servidor.</p>
+
+<main id="vista-pedidos" class="ancho ancho-pedidos" role="tabpanel" aria-labelledby="tab-pedidos">
+  <p class="caja" id="caja"></p>
+  <div class="tablero" id="tablero"></div>
+  <details class="entregados"><summary id="t-entregados"></summary><div class="tablero" id="entregados"></div></details>
+  <div class="pruebas">
+    <button type="button" class="boton suave" id="simular">Simular otro pedido</button>
+    <button type="button" class="boton suave" id="reiniciar-pedidos">Reiniciar los ejemplos</button>
+    <p class="chico">En esta muestra ves los ejemplos y los pedidos hechos desde este mismo celular. En la versión real llegarían los de todos los clientes.</p>
+  </div>
+</main>
+
+<main id="vista-menu" class="ancho" role="tabpanel" aria-labelledby="tab-menu" hidden>
+  <p class="caja" id="resumen"></p>
+  <p class="chico">Lo que cambies aquí se ve en la página del cliente, solo en este celular.</p>
   <div id="listas"></div>
   <button type="button" class="boton suave" id="reiniciar">Volver al menú de ejemplo</button>
 </main>
+
+<button type="button" class="llego" id="llego" hidden></button>
 <p class="solo-lector" role="status" id="voz"></p>
-<script src="datos.js"></script><script src="arte.js"></script><script src="panel.js"></script>
+<script src="datos.js?v=2"></script><script src="arte.js?v=2"></script><script src="pedidos.js?v=2"></script><script src="panel.js?v=2"></script>
 </body>
 </html>

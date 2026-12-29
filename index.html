@@ -20,7 +20,7 @@
 <link rel="icon" href="icono.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Asap:wght@400;600;700&family=Sansita:ital,wght@0,800;1,900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="estilos.css">
+<link rel="stylesheet" href="estilos.css?v=2">
 </head>
 <body>
 <p class="aviso">Muestra de diseño: el restaurante es inventado. <a href="panel.html">Ver el panel del dueño</a></p>
@@ -63,7 +63,8 @@
     <dl>
       <div><dt>Abrimos</dt><dd>Lunes a sábado, de 6 de la mañana a 4 de la tarde</dd></div>
       <div><dt>Estamos</dt><dd>En la esquina del parque, barrio La Esperanza</dd></div>
-      <div><dt>Pagas</dt><dd>En efectivo o por Nequi, cuando recoges</dd></div>
+      <div><dt>Pagas</dt><dd>En efectivo o por Nequi</dd></div>
+      <div><dt>Domicilios</dt><dd>En La Esperanza y los barrios vecinos, por $4.000</dd></div>
     </dl>
   </section>
 </main>
@@ -83,27 +84,43 @@
     <form id="enviar">
       <label for="nombre">¿A nombre de quién?</label>
       <input id="nombre" name="nombre" autocomplete="given-name" maxlength="40" required>
-      <label for="hora">¿A qué hora lo recoges?</label>
+      <fieldset class="pago"><legend>¿Cómo lo quieres?</legend>
+        <label><input type="radio" name="entrega" value="recoger" checked>Paso a recogerlo</label>
+        <label><input type="radio" name="entrega" value="domicilio">Domicilio, +$4.000</label>
+      </fieldset>
+      <div class="campo" id="caja-direccion" hidden>
+        <label for="direccion">¿A dónde lo llevamos?</label>
+        <input id="direccion" name="direccion" autocomplete="off" maxlength="90" aria-describedby="nota-direccion">
+        <p class="chico" id="nota-direccion">Es una muestra: puedes inventar la dirección.</p>
+      </div>
+      <label for="hora">¿Para qué hora?</label>
       <select id="hora" name="hora"><option>Lo antes posible</option><option>12:00 m.</option><option>12:30 p. m.</option><option>1:00 p. m.</option><option>1:30 p. m.</option><option>2:00 p. m.</option></select>
       <label for="nota">¿Algo para la cocina? <span>Opcional</span></label>
       <input id="nota" name="nota" maxlength="120" placeholder="Sin ensalada, por favor">
-      <fieldset class="pago"><legend>¿Cómo pagas al recoger?</legend>
+      <fieldset class="pago"><legend>¿Cómo pagas?</legend>
         <label><input type="radio" name="pago" value="Efectivo" checked>Efectivo</label>
         <label><input type="radio" name="pago" value="Nequi">Nequi</label>
       </fieldset>
+      <div class="campo" id="caja-billete">
+        <label for="billete">¿Con cuánto pagas? <span>Opcional, para llevarte las vueltas</span></label>
+        <input id="billete" name="billete" inputmode="numeric" autocomplete="off" maxlength="9" placeholder="50.000">
+      </div>
+      <p class="chico" id="nota-nequi" hidden>El restaurante te manda el número de Nequi por WhatsApp y confirma cuando le llega.</p>
       <p class="problema" id="problema" role="alert" hidden></p>
+      <p class="envio" id="envio" hidden><span>Domicilio</span><span>$4.000</span></p>
       <p class="total"><span>Total</span><b id="total"></b></p>
       <button class="boton grande verde">Enviar por WhatsApp</button>
       <p class="chico">En esta muestra tú eliges a qué contacto enviarlo.</p>
     </form>
     <div id="listo" hidden>
-      <p>Tu pedido quedó escrito en WhatsApp. Elige un contacto y envíalo para ver cómo le llega al restaurante.</p>
+      <p>Tu pedido quedó escrito en WhatsApp. Y al restaurante ya le apareció en su panel, como pedido <b id="numero"></b>.</p>
+      <a class="boton grande" href="panel.html">Ver cómo le llega al restaurante</a>
       <p><a id="reintento" target="_blank" rel="noopener">Si WhatsApp no abrió, ábrelo aquí</a></p>
-      <button type="button" class="boton grande" id="seguir">Volver al menú</button>
+      <button type="button" class="boton grande suave" id="seguir">Volver al menú</button>
     </div>
   </div>
 </dialog>
 
-<script src="datos.js"></script><script src="arte.js"></script><script src="cliente.js"></script>
+<script src="datos.js?v=2"></script><script src="arte.js?v=2"></script><script src="cliente.js?v=2"></script>
 </body>
 </html>

@@ -80,14 +80,15 @@ dialog::backdrop{background:rgb(20 35 90/.62)}
 .cuantos button{width:44px;height:44px;border-radius:12px;border:2px solid var(--borde);background:#fff;font-size:22px;line-height:1;cursor:pointer}
 .cuantos button:disabled{opacity:.4;cursor:not-allowed}
 .cuantos span{min-width:1.4em}
-#enviar>label{display:block;font-weight:700;margin:16px 0 6px}#enviar>label span{font-weight:400}
-#enviar>input,select{width:100%;min-height:50px;border:2px solid #7f8fbb;border-radius:12px;background:#fff;padding:8px 12px}
+#enviar>label,.campo label{display:block;font-weight:700;margin:16px 0 6px}#enviar>label span,.campo label span{font-weight:400}
+#enviar>input,.campo input,select{width:100%;min-height:50px;border:2px solid #7f8fbb;border-radius:12px;background:#fff;padding:8px 12px}
 ::placeholder{color:#5c688f;opacity:1}
 .pago{margin:18px 0 0;display:flex;flex-wrap:wrap;gap:8px}.pago legend{font:700 17px/1.5 Asap,sans-serif}
 .pago label{display:flex;align-items:center;gap:9px;border:2px solid var(--borde);border-radius:12px;padding:10px 16px;min-height:48px;cursor:pointer}
 .pago label:has(:checked){border-color:var(--azul);background:#e6edfb}
 .pago input{accent-color:var(--azul);width:19px;height:19px;margin:0}
 .problema{margin-top:14px}
+.envio{display:flex;justify-content:space-between;margin-top:18px}.envio+.total{margin-top:4px}
 .total{display:flex;justify-content:space-between;font-size:22px;margin:20px 0 12px}
 .chico{font-size:15.5px;margin-top:10px}
 #listo{display:grid;gap:16px;padding-top:14px}
@@ -110,6 +111,38 @@ dialog::backdrop{background:rgb(20 35 90/.62)}
 .llave input:checked{background:var(--verde)}.llave input:checked::after{transform:translateX(22px)}
 #reiniciar{margin-top:32px}
 
+/* Pedidos */
+.panel main.ancho-pedidos{max-width:1200px}
+.vistas{display:flex;gap:6px;background:var(--tinta);padding:5px;border-radius:14px;width:100%}
+.vistas button{flex:1;border:0;background:none;color:#fff;font-weight:700;min-height:46px;padding:8px 14px;border-radius:10px;cursor:pointer;white-space:nowrap}
+.vistas [aria-selected=true]{background:var(--platano);color:var(--tinta)}
+.vistas button:focus-visible{outline-color:#fff}
+.vistas span{display:inline-block;min-width:26px;padding:0 7px;border-radius:13px;background:var(--aji);color:#fff;font-variant-numeric:tabular-nums}
+.caja{font-size:18px;margin-top:10px;max-width:68ch}
+.tablero{display:grid;gap:14px 26px;align-items:start}
+.tablero h2{display:flex;align-items:baseline;gap:10px;margin:26px 0 12px}
+.tablero h2 span{font:700 18px/1.4 Asap,sans-serif}
+.vacio{padding:18px 0;border-top:1px solid var(--borde)}
+.comanda{border:2px solid var(--borde);border-radius:16px;padding:16px;margin-bottom:14px;background:#fff;overflow-wrap:anywhere}
+.comanda header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px 12px}
+.comanda header p{font-size:15.5px}
+.sellos{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 8px}
+.sello{border-radius:8px;padding:3px 10px;font-weight:700;font-size:15.5px;background:#e6edfb}
+.sello.domi{background:var(--azul);color:#fff}.sello.recoge{background:var(--platano)}
+.sello.pagado{background:#d5f0db;color:#0f4a21}.sello.falta{background:#ffe1d9;color:#8c1f0e}
+.dato{font-size:16px}
+.comanda ul{border-block:1px solid var(--borde);margin:12px 0;padding:6px 0}
+.comanda li{padding:5px 0;line-height:1.35}.comanda li span{display:block;font-size:16px}
+.nota-cocina{background:#fff3cf;border-radius:8px;padding:7px 11px;margin-bottom:12px;font-weight:600;font-size:16px}
+.cobro{display:flex;justify-content:space-between;gap:12px;font-size:19px;font-variant-numeric:tabular-nums}
+.acciones{display:grid;gap:9px;margin-top:14px}
+.acciones a{justify-self:center;padding:9px;font-weight:600;font-size:16px}
+.entregados{margin-top:26px;border-top:4px solid var(--azul);padding-top:6px}
+.entregados summary{font:800 22px/1.3 Sansita,"Trebuchet MS",sans-serif;padding:12px 0;cursor:pointer}
+.pruebas{margin-top:30px;display:flex;flex-wrap:wrap;gap:10px}.pruebas p{width:100%;max-width:68ch}
+.llego{position:fixed;z-index:6;inset:auto 16px calc(16px + env(safe-area-inset-bottom));max-width:560px;margin:auto;border:3px solid #fff;border-radius:16px;background:var(--tinta);color:#fff;font-weight:700;text-align:left;padding:15px 18px;cursor:pointer;box-shadow:0 8px 26px rgb(20 35 90/.35);animation:sube .3s ease-out}
+@keyframes sube{from{transform:translateY(40px);opacity:0}}
+
 @media(min-width:860px){
   .almuerzo{display:grid;grid-template-columns:1.08fr 1fr;grid-template-rows:auto 1fr;gap:6px 44px;padding-block:44px 60px}
   .letrero{grid-column:1}.servido{grid-column:1;max-width:560px;width:100%;margin:0}
@@ -117,7 +150,8 @@ dialog::backdrop{background:rgb(20 35 90/.62)}
   .letrero h1{font-size:clamp(76px,9vw,112px)}
   .carta>div{display:grid;grid-template-columns:1fr 1fr;gap:0 48px}
   .cocina .ancho{grid-template-columns:1.1fr 1fr;align-items:center;gap:52px;padding-block:72px}
-  dl{grid-template-columns:repeat(3,1fr)}
+  dl{grid-template-columns:repeat(4,1fr);gap:28px}
+  .vistas{width:auto}.tablero{grid-template-columns:repeat(3,minmax(0,1fr))}
   dialog{margin:auto;border-radius:24px}
 }
 @media(max-width:350px){.opciones{grid-template-columns:1fr}}
